@@ -35,3 +35,22 @@ class Board:
         # Return (square_index, piece) for every occupied square.
         # The test counts these to check for 32 pieces at the start.
         return [(i, p) for i, p in enumerate(self.squares) if p is not None]
+
+
+    @classmethod
+    def from_fen(cls, fen):
+        # parse the piece placement field ( the first FEN field).
+        # FEN lists ranks 8 first and rank 1 last, separated by "/"
+        placement = fen.split()[0]
+        ranks = placement.split("/")
+        squares = [None] * 64
+        for row , rank_text in enumerate (ranks):
+            rank = 7 - row
+            file = 0
+            for ch in rank_text:
+                if ch.isdigit():
+                    file += int(ch)
+                else:
+                    squares[rank * 8 + file] = ch
+                    file += 1
+        return cls(squares)    
