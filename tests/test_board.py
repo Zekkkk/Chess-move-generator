@@ -1,3 +1,4 @@
+import pytest
 from chess_app.board import Board
 
 
@@ -17,9 +18,12 @@ def test_from_fen_places_pieces_correctly():
     assert board.squares[63] == "k"
 
 
+
 def test_fen_with_wrong_rank_count_raises():
     with pytest.raises(ValueError):
         Board.from_fen("8/8/8/8/8/8/8 w - - 0 1")
+
+
 
 def test_rank_with_too_many_squares_raises():
     with pytest.raises(ValueError):

@@ -39,18 +39,29 @@ class Board:
 
     @classmethod
     def from_fen(cls, fen):
-        # parse the piece placement field ( the first FEN field).
-        # FEN lists ranks 8 first and rank 1 last, separated by "/"
-        placement = fen.split()[0]
-        ranks = placement.split("/")
+        fields = fen.split()
+        if len(fields) < 4:
+            raise ValueError(f"FEN needs at least 4 fields: {fen!r}")
+
+        # The placement is the first field: 8 ranks separated by "/".
+        ranks = fields[0].split("/")
+        if len(ranks) != 8:
+            raise ValueError(f"FEN must have 8 ranks, found {len(ranks)}")
+
         squares = [None] * 64
-        for row , rank_text in enumerate (ranks):
-            rank = 7 - row
+        for row, rank_text in enumerate(ranks):
+            rank = 7 - row  # FEN lists rank 8 first
             file = 0
             for ch in rank_text:
                 if ch.isdigit():
-                    file += int(ch)
+                    file += int(ch)  # a digit is a run of empty squares
                 else:
+                    if file > 7:
+                        raise ValueError(f"too many squares in rank: {rank_text!r}")
                     squares[rank * 8 + file] = ch
                     file += 1
-        return cls(squares)    
+            # Checked once per rank, after all its characters are read.
+            if file != 8:
+                raise ValueError(f"rank must have 8 squares: {rank_text!r}")
+
+        return cls(squares)
