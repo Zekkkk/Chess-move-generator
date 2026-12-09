@@ -21,3 +21,9 @@ def test_knight_does_not_capture_own_piece():
     board = Board.from_fen("7k/8/8/8/8/1P6/8/N6K w - - 0 1")
     moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 0}
     assert moves == {"a1c2"}
+
+
+def test_king_in_corner_has_three_moves():
+    board = Board.from_fen("7k/8/8/8/8/8/8/K7 w - - 0 1")
+    moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 0}
+    assert moves == {"a1a2", "a1b1", "a1b2"}
