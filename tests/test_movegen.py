@@ -8,3 +8,9 @@ def test_knight_on_a1_has_two_moves():
     moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 0}
     assert moves == {"a1c2", "a1b3"}  # b3 and c2
     
+
+
+def test_knight_on_d4_has_eight_moves():
+    board = Board.from_fen("7k/8/8/8/3N4/8/8/7K w - - 0 1")
+    moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 27}
+    assert moves == {"d4b3", "d4b5", "d4c2", "d4c6", "d4e2", "d4e6", "d4f3", "d4f5"}
