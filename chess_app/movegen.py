@@ -60,3 +60,28 @@ def pseudo_legal_moves(board):
                 continue
             moves.append(Move(sq, dst))
     return moves
+
+
+def pawn_pushes(board, sq, piece):
+    """Return the destination square indices a pawn can push to, ignoring captures."""
+    f, r = file_of(sq), rank_of(sq)
+
+    if piece == "P":
+        step, start_rank, last_rank = 1, 1, 7 # white pawns move up
+    elif piece == "p":
+        step, start_rank, last_rank = -1, 6, 0 # black pawns move down
+    else:
+        return []
+
+    if r == last_rank:
+        return []  # a pawn on its last rank can't push; promotion is handled later
+
+    pushes = []
+    one = (r + step) * 8 + f
+    if board.squares[one] is None:
+        pushes.append(one) # one-square push is always possible if the square is empty
+        if r == start_rank:
+            two = (r + 2 * step) * 8 + f
+            if board.squares[two] is None: # two sqare push is only possible if the square in front is empty
+                pushes.append(two)
+    return pushes
