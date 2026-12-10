@@ -58,3 +58,10 @@ def test_rook_stops_at_own():
     board = Board.from_fen("7k/8/8/8/8/P7/8/R6K w - - 0 1")
     moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 0}
     assert moves == {"a1a2", "a1b1", "a1c1", "a1d1", "a1e1", "a1f1", "a1g1"}
+
+
+
+def test_bishop_moves_diagonally_and_stops_at_blocker():
+    board = Board.from_fen("7k/8/8/8/8/4P3/8/2B4K w - - 0 1")
+    moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 2}
+    assert moves == {"c1a3", "c1b2", "c1d2"}
