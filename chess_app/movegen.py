@@ -1,4 +1,8 @@
-"""Move generation. Starts with knights only; more pieces are added story by story."""
+"""Move generation: pseudo-legal moves for knights, kings, and pawns.
+
+Squares are indexed 0-63 (a1 = 0, h8 = 63). Moves are returned as Move objects.
+Legality checks (king safety) are added in a later story.
+"""
 from dataclasses import dataclass
 
 FILES = "abcdefgh"
@@ -7,14 +11,12 @@ FILES = "abcdefgh"
 KNIGHT_OFFSETS = [(1, 2), (2, 1), (2, -1), (1, -2),
                   (-1, -2), (-2, -1), (-2, 1), (-1, 2)]
 
-
+# The eight one-square steps a king can take.
 KING_OFFSETS = [(1, 0), (1, 1), (0, 1), (-1, 1),
                 (-1, 0), (-1, -1), (0, -1), (1, -1)]
-# Which offsets each supported piece uses. Other pieces are added in later stories.
 
+# Which offsets each non-pawn piece uses. Other pieces are added in later stories.
 OFFSETS = {"N": KNIGHT_OFFSETS, "K": KING_OFFSETS}
-
-
 
 
 def file_of(sq):
@@ -40,6 +42,58 @@ class Move:
         return sq_name(self.src) + sq_name(self.dst) + (self.promotion or "")
 
 
+def pawn_pushes(board, sq, piece):
+    """Return the destination square indices a pawn can push to, ignoring captures."""
+    f, r = file_of(sq), rank_of(sq)
+
+    if piece == "P":
+        step, start_rank, last_rank = 1, 1, 7  # white pawns move up
+    elif piece == "p":
+        step, start_rank, last_rank = -1, 6, 0  # black pawns move down
+    else:
+        return []
+
+    if r == last_rank:
+        return []  # a pawn on its last rank can't push; promotion comes later
+
+    pushes = []
+    one = (r + step) * 8 + f
+    if board.squares[one] is None:
+        pushes.append(one)
+        if r == start_rank:
+            two = (r + 2 * step) * 8 + f
+            if board.squares[two] is None:
+                pushes.append(two)
+    return pushes
+
+
+def pawn_captures(board, sq, piece):
+    """Return the destination square indices a pawn can capture to, ignoring pushes."""
+    f, r = file_of(sq), rank_of(sq)
+
+    if piece == "P":
+        step, last_rank = 1, 7  # white pawns move up
+    elif piece == "p":
+        step, last_rank = -1, 0  # black pawns move down
+    else:
+        return []
+
+    if r == last_rank:
+        return []  # a pawn on its last rank can't capture; promotion comes later
+
+    captures = []
+    for df in (-1, 1):
+        nf = f + df
+        if not (0 <= nf < 8):
+            continue  # off the board
+        nr = r + step
+        dst = nr * 8 + nf
+        target = board.squares[dst]
+        # Only capture pieces of the opposite color.
+        if target is not None and target.isupper() != piece.isupper():
+            captures.append(dst)
+    return captures
+
 
 def pseudo_legal_moves(board):
     """Moves that follow piece rules. Legality checks come later."""
@@ -47,6 +101,8 @@ def pseudo_legal_moves(board):
     for sq, piece in board.pieces():
         if piece in ("P", "p"):
             for dst in pawn_pushes(board, sq, piece):
+                moves.append(Move(sq, dst))
+            for dst in pawn_captures(board, sq, piece):
                 moves.append(Move(sq, dst))
             continue  # pawns are handled above; skip the offset logic
 
@@ -65,27 +121,3 @@ def pseudo_legal_moves(board):
                 continue
             moves.append(Move(sq, dst))
     return moves
-
-def pawn_pushes(board, sq, piece):
-    """Return the destination square indices a pawn can push to, ignoring captures."""
-    f, r = file_of(sq), rank_of(sq)
-
-    if piece == "P":
-        step, start_rank, last_rank = 1, 1, 7 # white pawns move up
-    elif piece == "p":
-        step, start_rank, last_rank = -1, 6, 0 # black pawns move down
-    else:
-        return []
-
-    if r == last_rank:
-        return []  # a pawn on its last rank can't push; promotion is handled later
-
-    pushes = []
-    one = (r + step) * 8 + f
-    if board.squares[one] is None:
-        pushes.append(one) # one-square push is always possible if the square is empty
-        if r == start_rank:
-            two = (r + 2 * step) * 8 + f
-            if board.squares[two] is None: # two sqare push is only possible if the square in front is empty
-                pushes.append(two)
-    return pushes
