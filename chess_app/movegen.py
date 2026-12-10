@@ -17,6 +17,9 @@ KNIGHT_OFFSETS = [(1, 2), (2, 1), (2, -1), (1, -2),
 KING_OFFSETS = [(1, 0), (1, 1), (0, 1), (-1, 1),
                 (-1, 0), (-1, -1), (0, -1), (1, -1)]
 
+
+ROOK_DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]  # right, left, up, down
+
 # Which offsets each non-pawn piece uses. Other pieces are added in later stories.
 OFFSETS = {"N": KNIGHT_OFFSETS, "K": KING_OFFSETS}
 
@@ -108,6 +111,12 @@ def pseudo_legal_moves(board):
                 moves.extend(promotion_moves(sq, dst, piece))
             continue  # pawns are handled above; skip the offset logic
 
+
+        if piece in ("R", "r"):
+            for dst in slide_moves(board, sq, piece, ROOK_DIRS):
+                moves.append(Move(sq, dst))
+            continue  # rooks are handled above; skip the offset logic
+
         offsets = OFFSETS.get(piece)
         if offsets is None:
             continue  # this piece type isn't implemented yet
@@ -132,3 +141,22 @@ def promotion_moves(sq, dst, piece):
         return [Move(sq, dst, promo) for promo in "qrbn"]
     return [Move(sq, dst)]
 
+
+
+def slide_moves(board, sq, piece, directions):
+    """Return destination indices a sliding piece can reach along the given directions."""
+    moves = []
+    f, r = file_of(sq), rank_of(sq)
+    for df, dr in directions:
+        nf, nr = f + df, r + dr
+        while 0 <= nf < 8 and 0 <= nr < 8:
+            dst = nr * 8 + nf
+            target = board.squares[dst]
+            if target is not None:
+                if target.isupper() != piece.isupper():
+                    moves.append(dst)  # enemy piece: capture, then stop
+                break                  # any piece blocks the slide
+            moves.append(dst)          # empty square: keep sliding
+            nf += df
+            nr += dr
+    return moves
