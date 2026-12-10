@@ -52,3 +52,9 @@ def test_pawn_promotes_to_four_pieces():
     board = Board.from_fen("7k/P7/8/8/8/8/8/7K w - - 0 1")
     moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 48}
     assert moves == {"a7a8q", "a7a8r", "a7a8b", "a7a8n"}
+
+
+def test_rook_stops_at_own():
+    board = Board.from_fen( "7k/8/8/8/8/8/R7/P7/7K w - - 0 1")
+    moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 0}
+    assert moves == {"a1a2", "a1b1", "a1c1", "a1d1", "a1e1", "a1f1", "a1g1"}
