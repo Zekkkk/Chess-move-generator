@@ -1,11 +1,9 @@
-"""Move generation: pseudo-legal moves for knights, kings, and pawns.
+"""Move generation: pseudo-legal moves for knights, kings, pawns, rooks, and bishops.
 
 Squares are indexed 0-63 (a1 = 0, h8 = 63). Moves are returned as Move objects.
 Legality checks (king safety) are added in a later story.
 """
 from dataclasses import dataclass
-
-
 
 FILES = "abcdefgh"
 
@@ -17,10 +15,11 @@ KNIGHT_OFFSETS = [(1, 2), (2, 1), (2, -1), (1, -2),
 KING_OFFSETS = [(1, 0), (1, 1), (0, 1), (-1, 1),
                 (-1, 0), (-1, -1), (0, -1), (1, -1)]
 
-
 ROOK_DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]  # right, left, up, down
 
-# Which offsets each non-pawn piece uses. Other pieces are added in later stories.
+BISHOP_DIRS = [(1, 1), (1, -1), (-1, 1), (-1, -1)]  # four diagonals
+
+# Which offsets each non-pawn, non-slider piece uses.
 OFFSETS = {"N": KNIGHT_OFFSETS, "K": KING_OFFSETS}
 
 
@@ -100,47 +99,12 @@ def pawn_captures(board, sq, piece):
     return captures
 
 
-def pseudo_legal_moves(board):
-    """Moves that follow piece rules. Legality checks come later."""
-    moves = []
-    for sq, piece in board.pieces():
-        if piece in ("P", "p"):
-            for dst in pawn_pushes(board, sq, piece):
-                moves.extend(promotion_moves(sq, dst, piece))
-            for dst in pawn_captures(board, sq, piece):
-                moves.extend(promotion_moves(sq, dst, piece))
-            continue  # pawns are handled above; skip the offset logic
-
-
-        if piece in ("R", "r"):
-            for dst in slide_moves(board, sq, piece, ROOK_DIRS):
-                moves.append(Move(sq, dst))
-            continue  # rooks are handled above; skip the offset logic
-
-        offsets = OFFSETS.get(piece)
-        if offsets is None:
-            continue  # this piece type isn't implemented yet
-        f, r = file_of(sq), rank_of(sq)
-        for df, dr in offsets:
-            nf, nr = f + df, r + dr
-            if not (0 <= nf < 8 and 0 <= nr < 8):
-                continue  # off the board
-            dst = nr * 8 + nf
-            target = board.squares[dst]
-            # Blocked by a piece of the same color.
-            if target is not None and target.isupper() == piece.isupper():
-                continue
-            moves.append(Move(sq, dst))
-    return moves
-
-
 def promotion_moves(sq, dst, piece):
     """Return the Move objects for a pawn move from sq to dst."""
     last_rank = 7 if piece == "P" else 0
     if rank_of(dst) == last_rank:
         return [Move(sq, dst, promo) for promo in "qrbn"]
     return [Move(sq, dst)]
-
 
 
 def slide_moves(board, sq, piece, directions):
@@ -159,4 +123,42 @@ def slide_moves(board, sq, piece, directions):
             moves.append(dst)          # empty square: keep sliding
             nf += df
             nr += dr
+    return moves
+
+
+def pseudo_legal_moves(board):
+    """Moves that follow piece rules. Legality checks come later."""
+    moves = []
+    for sq, piece in board.pieces():
+        if piece in ("P", "p"):
+            for dst in pawn_pushes(board, sq, piece):
+                moves.extend(promotion_moves(sq, dst, piece))
+            for dst in pawn_captures(board, sq, piece):
+                moves.extend(promotion_moves(sq, dst, piece))
+            continue  # pawns are handled above; skip the offset logic
+
+        if piece in ("R", "r"):
+            for dst in slide_moves(board, sq, piece, ROOK_DIRS):
+                moves.append(Move(sq, dst))
+            continue  # rooks are handled above; skip the offset logic
+
+        if piece in ("B", "b"):
+            for dst in slide_moves(board, sq, piece, BISHOP_DIRS):
+                moves.append(Move(sq, dst))
+            continue  # bishops are handled above; skip the offset logic
+
+        offsets = OFFSETS.get(piece)
+        if offsets is None:
+            continue  # this piece type isn't implemented yet
+        f, r = file_of(sq), rank_of(sq)
+        for df, dr in offsets:
+            nf, nr = f + df, r + dr
+            if not (0 <= nf < 8 and 0 <= nr < 8):
+                continue  # off the board
+            dst = nr * 8 + nf
+            target = board.squares[dst]
+            # Blocked by a piece of the same color.
+            if target is not None and target.isupper() == piece.isupper():
+                continue
+            moves.append(Move(sq, dst))
     return moves
