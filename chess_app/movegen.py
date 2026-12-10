@@ -5,6 +5,8 @@ Legality checks (king safety) are added in a later story.
 """
 from dataclasses import dataclass
 
+
+
 FILES = "abcdefgh"
 
 # The eight (file, rank) steps a knight can take.
@@ -101,9 +103,9 @@ def pseudo_legal_moves(board):
     for sq, piece in board.pieces():
         if piece in ("P", "p"):
             for dst in pawn_pushes(board, sq, piece):
-                moves.append(Move(sq, dst))
+                moves.extend(promotion_moves(sq, dst, piece))
             for dst in pawn_captures(board, sq, piece):
-                moves.append(Move(sq, dst))
+                moves.extend(promotion_moves(sq, dst, piece))
             continue  # pawns are handled above; skip the offset logic
 
         offsets = OFFSETS.get(piece)
@@ -121,3 +123,12 @@ def pseudo_legal_moves(board):
                 continue
             moves.append(Move(sq, dst))
     return moves
+
+
+def promotion_moves(sq, dst, piece):
+    """Return the Move objects for a pawn move from sq to dst."""
+    last_rank = 7 if piece == "P" else 0
+    if rank_of(dst) == last_rank:
+        return [Move(sq, dst, promo) for promo in "qrbn"]
+    return [Move(sq, dst)]
+
