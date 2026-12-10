@@ -33,3 +33,9 @@ def test_pawn_on_a2_can_push_one_or_two():
     board = Board.from_fen("7k/8/8/8/8/8/P7/7K w - - 0 1")
     moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 8}
     assert moves == {"a2a3", "a2a4"}
+
+
+def test_blocked_pawn_has_no_moves():
+    board = Board.from_fen("7k/8/8/8/8/p7/P7/7K w - - 0 1")
+    moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 8}
+    assert moves == set()
