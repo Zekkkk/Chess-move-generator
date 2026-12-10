@@ -1,4 +1,5 @@
 import pytest
+from chess_app import board
 from chess_app.board import Board
 from chess_app.movegen import pseudo_legal_moves
 
@@ -39,3 +40,9 @@ def test_blocked_pawn_has_no_moves():
     board = Board.from_fen("7k/8/8/8/8/p7/P7/7K w - - 0 1")
     moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 8}
     assert moves == set()
+
+
+def test_pawn_captures_diagonally():
+    board = Board.from_fen("7k/8/8/8/8/1p6/P7/7K w - - 0 1")
+    moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 8}
+    assert moves == {"a2a3", "a2a4", "a2b3"}
