@@ -46,3 +46,9 @@ def test_pawn_captures_diagonally():
     board = Board.from_fen("7k/8/8/8/8/1p6/P7/7K w - - 0 1")
     moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 8}
     assert moves == {"a2a3", "a2a4", "a2b3"}
+
+
+def test_pawn_promotes_to_four_pieces():
+    board = Board.from_fen("7k/P7/8/8/8/8/8/7K w - - 0 1")
+    moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 48}
+    assert moves == {"a7a8q", "a7a8r", "a7a8b", "a7a8n"}
