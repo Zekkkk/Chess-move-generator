@@ -65,3 +65,5 @@ def test_bishop_moves_diagonally_and_stops_at_blocker():
     board = Board.from_fen("7k/8/8/8/8/4P3/8/2B4K w - - 0 1")
     moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 2}
     assert moves == {"c1a3", "c1b2", "c1d2"}
+
+    
