@@ -45,6 +45,11 @@ def pseudo_legal_moves(board):
     """Moves that follow piece rules. Legality checks come later."""
     moves = []
     for sq, piece in board.pieces():
+        if piece in ("P", "p"):
+            for dst in pawn_pushes(board, sq, piece):
+                moves.append(Move(sq, dst))
+            continue  # pawns are handled above; skip the offset logic
+
         offsets = OFFSETS.get(piece)
         if offsets is None:
             continue  # this piece type isn't implemented yet
@@ -60,7 +65,6 @@ def pseudo_legal_moves(board):
                 continue
             moves.append(Move(sq, dst))
     return moves
-
 
 def pawn_pushes(board, sq, piece):
     """Return the destination square indices a pawn can push to, ignoring captures."""
