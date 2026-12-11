@@ -147,6 +147,11 @@ def pseudo_legal_moves(board):
                 moves.append(Move(sq, dst))
             continue  # bishops are handled above; skip the offset logic
 
+        if piece in ("Q", "q"):
+            for dst in queen_moves(board, sq, piece):
+                moves.append(Move(sq, dst))
+            continue  # queens are handled above; skip the offset logic
+
         offsets = OFFSETS.get(piece)
         if offsets is None:
             continue  # this piece type isn't implemented yet
@@ -162,3 +167,10 @@ def pseudo_legal_moves(board):
                 continue
             moves.append(Move(sq, dst))
     return moves
+
+
+
+
+def queen_moves(board, sq, piece):
+    """Return destination indices a queen can reach."""
+    return slide_moves(board, sq, piece, ROOK_DIRS + BISHOP_DIRS)   
