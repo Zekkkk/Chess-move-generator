@@ -152,6 +152,11 @@ def pseudo_legal_moves(board):
                 moves.append(Move(sq, dst))
             continue  # queens are handled above; skip the offset logic
 
+        if piece in ("K", "k"):
+            for dst in castling_moves(board, sq, piece):
+                moves.append(Move(sq,dst))
+        return moves
+
         offsets = OFFSETS.get(piece)
         if offsets is None:
             continue  # this piece type isn't implemented yet
@@ -174,3 +179,40 @@ def pseudo_legal_moves(board):
 def queen_moves(board, sq, piece):
     """Return destination indices a queen can reach."""
     return slide_moves(board, sq, piece, ROOK_DIRS + BISHOP_DIRS)   
+
+
+
+
+def castling_moves(board, sq, piece):
+    """Return destination indices a king on sq can castle to."""
+    if piece == "K":
+        base, ks, qs, rook = 0, "K", "Q", "R"
+    elif piece == "k":
+        base, ks, qs, rook = 56, "k", "q", "r"
+    else:
+        return []
+
+    if sq != base + 4:  # the king must be on its home square (e1 or e8)
+        return []
+
+    dests = []
+    # Kingside: rook on h-file, f and g empty. King lands on g.
+    if (ks in board.castling
+            and board.squares[base + 7] == rook
+            and board.squares[base + 5] is None
+            and board.squares[base + 6] is None):
+        dests.append(base + 6)
+
+    # Queenside: rook on a-file, b, c, and d empty. King lands on c.
+    if (qs in board.castling
+            and board.squares[base] == rook
+            and all(board.squares[base + i] is None for i in (1, 2, 3))):
+        dests.append(base + 2)
+
+    return dests
+
+
+
+    
+    
+
