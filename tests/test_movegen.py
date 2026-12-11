@@ -66,4 +66,16 @@ def test_bishop_moves_diagonally_and_stops_at_blocker():
     moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 2}
     assert moves == {"c1a3", "c1b2", "c1d2"}
 
-    
+
+
+def test_queen_combines_rook_and_bishop_moves():
+    board = Board.from_fen("7k/8/8/8/3Q4/8/8/7K w - - 0 1")
+    moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 27}
+    assert moves == {
+        "d4a4", "d4b4", "d4c4", "d4e4", "d4f4", "d4g4", "d4h4",
+        "d4d1", "d4d2", "d4d3", "d4d5", "d4d6", "d4d7", "d4d8",
+        "d4e5", "d4f6", "d4g7", "d4h8",
+        "d4c5", "d4b6", "d4a7",
+        "d4e3", "d4f2", "d4g1",
+        "d4c3", "d4b2", "d4a1",
+    }
