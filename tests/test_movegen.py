@@ -79,3 +79,10 @@ def test_queen_combines_rook_and_bishop_moves():
         "d4e3", "d4f2", "d4g1",
         "d4c3", "d4b2", "d4a1",
     }
+
+
+
+def test_castling_both_sides_available():
+    board = Board.from_fen("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1")
+    moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 4}
+    assert {"e1g1", "e1c1"} <= moves
