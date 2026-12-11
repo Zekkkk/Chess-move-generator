@@ -86,3 +86,11 @@ def test_castling_both_sides_available():
     board = Board.from_fen("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1")
     moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 4}
     assert {"e1g1", "e1c1"} <= moves
+
+
+
+def test_no_kingside_castle_through_attack():
+    board = Board.from_fen("5rk1/8/8/8/8/8/8/R3K2R w KQ - 0 1")
+    moves = {m.uci() for m in pseduo_legal_moves(board) if m.src == 4}
+    assert "e1g1" not in moves
+    assert "e1c1" in moves
