@@ -152,11 +152,6 @@ def pseudo_legal_moves(board):
                 moves.append(Move(sq, dst))
             continue  # queens are handled above; skip the offset logic
 
-        if piece in ("K", "k"):
-            for dst in castling_moves(board, sq, piece):
-                moves.append(Move(sq,dst))
-        return moves
-
         offsets = OFFSETS.get(piece)
         if offsets is None:
             continue  # this piece type isn't implemented yet
@@ -171,8 +166,12 @@ def pseudo_legal_moves(board):
             if target is not None and target.isupper() == piece.isupper():
                 continue
             moves.append(Move(sq, dst))
-    return moves
 
+        # Castling is an extra king move, so it's added after the normal steps.
+        if piece in ("K", "k"):
+            for dst in castling_moves(board, sq, piece):
+                moves.append(Move(sq, dst))
+    return moves
 
 
 
