@@ -1,4 +1,4 @@
-"""Move generation: pseudo-legal moves for knights, kings, pawns, rooks, and bishops.
+"""Move generation: pseudo-legal moves for pawns, knights, bishops, rooks, queens, and kings.
 
 Squares are indexed 0-63 (a1 = 0, h8 = 63). Moves are returned as Move objects.
 Legality checks (king safety) are added in a later story.
@@ -16,11 +16,23 @@ KING_OFFSETS = [(1, 0), (1, 1), (0, 1), (-1, 1),
                 (-1, 0), (-1, -1), (0, -1), (1, -1)]
 
 ROOK_DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]  # right, left, up, down
-
 BISHOP_DIRS = [(1, 1), (1, -1), (-1, 1), (-1, -1)]  # four diagonals
 
 # Which offsets each non-pawn, non-slider piece uses.
 OFFSETS = {"N": KNIGHT_OFFSETS, "K": KING_OFFSETS}
+
+# Which direction list each sliding piece uses. The queen uses both.
+SLIDERS = {
+    "R": ROOK_DIRS, "r": ROOK_DIRS,
+    "B": BISHOP_DIRS, "b": BISHOP_DIRS,
+    "Q": ROOK_DIRS + BISHOP_DIRS, "q": ROOK_DIRS + BISHOP_DIRS,
+}
+
+# Pawn rules for each color. White moves up the board, black moves down.
+PAWN_INFO = {
+    "P": {"step": 1, "start_rank": 1, "last_rank": 7},
+    "p": {"step": -1, "start_rank": 6, "last_rank": 0},
+}
 
 
 def file_of(sq):
@@ -48,23 +60,20 @@ class Move:
 
 def pawn_pushes(board, sq, piece):
     """Return the destination square indices a pawn can push to, ignoring captures."""
-    f, r = file_of(sq), rank_of(sq)
-
-    if piece == "P":
-        step, start_rank, last_rank = 1, 1, 7  # white pawns move up
-    elif piece == "p":
-        step, start_rank, last_rank = -1, 6, 0  # black pawns move down
-    else:
+    info = PAWN_INFO.get(piece)
+    if info is None:
         return []
 
-    if r == last_rank:
-        return []  # a pawn on its last rank can't push; promotion comes later
+    f, r = file_of(sq), rank_of(sq)
+    step = info["step"]
+    if r == info["last_rank"]:
+        return []  # a pawn on its last rank can't push
 
     pushes = []
     one = (r + step) * 8 + f
     if board.squares[one] is None:
         pushes.append(one)
-        if r == start_rank:
+        if r == info["start_rank"]:
             two = (r + 2 * step) * 8 + f
             if board.squares[two] is None:
                 pushes.append(two)
@@ -73,25 +82,21 @@ def pawn_pushes(board, sq, piece):
 
 def pawn_captures(board, sq, piece):
     """Return the destination square indices a pawn can capture to, ignoring pushes."""
-    f, r = file_of(sq), rank_of(sq)
-
-    if piece == "P":
-        step, last_rank = 1, 7  # white pawns move up
-    elif piece == "p":
-        step, last_rank = -1, 0  # black pawns move down
-    else:
+    info = PAWN_INFO.get(piece)
+    if info is None:
         return []
 
-    if r == last_rank:
-        return []  # a pawn on its last rank can't capture; promotion comes later
+    f, r = file_of(sq), rank_of(sq)
+    step = info["step"]
+    if r == info["last_rank"]:
+        return []  # a pawn on its last rank can't capture
 
     captures = []
     for df in (-1, 1):
         nf = f + df
         if not (0 <= nf < 8):
             continue  # off the board
-        nr = r + step
-        dst = nr * 8 + nf
+        dst = (r + step) * 8 + nf
         target = board.squares[dst]
         # Only capture pieces of the opposite color.
         if target is not None and target.isupper() != piece.isupper():
@@ -126,60 +131,21 @@ def slide_moves(board, sq, piece, directions):
     return moves
 
 
-def pseudo_legal_moves(board):
-    """Moves that follow piece rules. Legality checks come later."""
+def offset_moves(board, sq, piece):
+    """Return Move objects for a piece that steps a fixed set of offsets."""
+    f, r = file_of(sq), rank_of(sq)
     moves = []
-    for sq, piece in board.pieces():
-        if piece in ("P", "p"):
-            for dst in pawn_pushes(board, sq, piece):
-                moves.extend(promotion_moves(sq, dst, piece))
-            for dst in pawn_captures(board, sq, piece):
-                moves.extend(promotion_moves(sq, dst, piece))
-            continue  # pawns are handled above; skip the offset logic
-
-        if piece in ("R", "r"):
-            for dst in slide_moves(board, sq, piece, ROOK_DIRS):
-                moves.append(Move(sq, dst))
-            continue  # rooks are handled above; skip the offset logic
-
-        if piece in ("B", "b"):
-            for dst in slide_moves(board, sq, piece, BISHOP_DIRS):
-                moves.append(Move(sq, dst))
-            continue  # bishops are handled above; skip the offset logic
-
-        if piece in ("Q", "q"):
-            for dst in queen_moves(board, sq, piece):
-                moves.append(Move(sq, dst))
-            continue  # queens are handled above; skip the offset logic
-
-        offsets = OFFSETS.get(piece)
-        if offsets is None:
-            continue  # this piece type isn't implemented yet
-        f, r = file_of(sq), rank_of(sq)
-        for df, dr in offsets:
-            nf, nr = f + df, r + dr
-            if not (0 <= nf < 8 and 0 <= nr < 8):
-                continue  # off the board
-            dst = nr * 8 + nf
-            target = board.squares[dst]
-            # Blocked by a piece of the same color.
-            if target is not None and target.isupper() == piece.isupper():
-                continue
-            moves.append(Move(sq, dst))
-
-        # Castling is an extra king move, so it's added after the normal steps.
-        if piece in ("K", "k"):
-            for dst in castling_moves(board, sq, piece):
-                moves.append(Move(sq, dst))
+    for df, dr in OFFSETS[piece]:
+        nf, nr = f + df, r + dr
+        if not (0 <= nf < 8 and 0 <= nr < 8):
+            continue  # off the board
+        dst = nr * 8 + nf
+        target = board.squares[dst]
+        # Blocked by a piece of the same color.
+        if target is not None and target.isupper() == piece.isupper():
+            continue
+        moves.append(Move(sq, dst))
     return moves
-
-
-
-def queen_moves(board, sq, piece):
-    """Return destination indices a queen can reach."""
-    return slide_moves(board, sq, piece, ROOK_DIRS + BISHOP_DIRS)   
-
-
 
 
 def castling_moves(board, sq, piece):
@@ -211,7 +177,24 @@ def castling_moves(board, sq, piece):
     return dests
 
 
+def pseudo_legal_moves(board):
+    """Moves that follow piece rules. Legality checks come later."""
+    moves = []
+    for sq, piece in board.pieces():
+        if piece in PAWN_INFO:
+            for dst in pawn_pushes(board, sq, piece):
+                moves.extend(promotion_moves(sq, dst, piece))
+            for dst in pawn_captures(board, sq, piece):
+                moves.extend(promotion_moves(sq, dst, piece))
 
-    
-    
+        elif piece in SLIDERS:
+            for dst in slide_moves(board, sq, piece, SLIDERS[piece]):
+                moves.append(Move(sq, dst))
 
+        elif piece in OFFSETS:
+            moves.extend(offset_moves(board, sq, piece))
+            # Castling is an extra king move, so it's added after the normal steps.
+            if piece in ("K", "k"):
+                for dst in castling_moves(board, sq, piece):
+                    moves.append(Move(sq, dst))
+    return moves
