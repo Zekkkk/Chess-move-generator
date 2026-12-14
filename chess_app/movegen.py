@@ -148,19 +148,17 @@ def offset_moves(board, sq, piece):
         moves.append(Move(sq, dst))
     return moves
 
-
 def is_attacked(board, sq, by):
-    """Return True if any piece of color `by` ('w' or 'b') attacks square sq.
+    """Return True if any piece of color `by` ('w' or 'b') attacks square sq."""
+    attacker_is_white = by == "w"
 
-    This version checks sliding pieces (rooks, bishops, queens). Pawn, knight,
-    and king attacks are added in Story 6.2.
-    """
+    # Sliding pieces: rooks, bishops, queens.
     for df, dr in ROOK_DIRS + BISHOP_DIRS:
         f, r = file_of(sq) + df, rank_of(sq) + dr
         while 0 <= f < 8 and 0 <= r < 8:
             target = board.squares[r * 8 + f]
             if target is not None:
-                if target.isupper() == (by == "w"):
+                if target.isupper() == attacker_is_white:
                     kind = target.upper()
                     straight = (df == 0 or dr == 0)
                     if kind == "Q" or (kind == "R" and straight) or (kind == "B" and not straight):
@@ -168,6 +166,22 @@ def is_attacked(board, sq, by):
                 break
             f += df
             r += dr
+
+    # Knights: step out by each knight offset and look for an enemy knight.
+    knight = "N" if attacker_is_white else "n"
+    for df, dr in KNIGHT_OFFSETS:
+        f, r = file_of(sq) + df, rank_of(sq) + dr
+        if 0 <= f < 8 and 0 <= r < 8 and board.squares[r * 8 + f] == knight:
+            return True
+
+    # Pawns: a white pawn attacking sq sits one rank below it; a black pawn one rank above.
+    pawn = "P" if attacker_is_white else "p"
+    pawn_rank = rank_of(sq) - 1 if attacker_is_white else rank_of(sq) + 1
+    for df in (-1, 1):
+        f = file_of(sq) + df
+        if 0 <= f < 8 and 0 <= pawn_rank < 8 and board.squares[pawn_rank * 8 + f] == pawn:
+            return True
+
     return False
 
 
