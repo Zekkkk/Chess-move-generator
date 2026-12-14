@@ -140,3 +140,9 @@ def test_king_cannot_capture_protected_rook():
     moves = {m.uci() for m in legal_moves(board) if m.src == 4}
     assert "e1e2" not in moves
     assert "e1d1" in moves
+
+
+def test_king_can_capture_unprotected_rook():
+    board = Board.from_fen("7k/8/8/8/8/8/4r3/4K3 w - - 0 1")
+    moves = {m.uci() for m in legal_moves(board) if m.src == 4}
+    assert "e1e2" in moves
