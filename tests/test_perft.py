@@ -10,7 +10,7 @@ def test_perft_start_depth_1():
 
 
 
-def test_perft_start_depth_0():
+def test_perft_start_depth_2():
     assert perft(Board.starting_position(), 2) == 400
 
 

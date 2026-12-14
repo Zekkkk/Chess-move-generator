@@ -20,7 +20,12 @@ ROOK_DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]  # right, left, up, down
 BISHOP_DIRS = [(1, 1), (1, -1), (-1, 1), (-1, -1)]  # four diagonals
 
 # Which offsets each non-pawn, non-slider piece uses.
-OFFSETS = {"N": KNIGHT_OFFSETS, "K": KING_OFFSETS}
+OFFSETS = {
+    "N": KNIGHT_OFFSETS,
+    "n": KNIGHT_OFFSETS,
+    "K": KING_OFFSETS,
+    "k": KING_OFFSETS,
+}
 
 # Which direction list each sliding piece uses. The queen uses both.
 SLIDERS = {
@@ -257,6 +262,10 @@ def pseudo_legal_moves(board):
     """Moves that follow piece rules. Legality checks come later."""
     moves = []
     for sq, piece in board.pieces():
+        if piece.isupper() != (board.side == "w"):
+            continue # onlt for the side to move generates moves
+
+
         if piece in PAWN_INFO:
             for dst in pawn_pushes(board, sq, piece):
                 moves.extend(promotion_moves(sq, dst, piece))
