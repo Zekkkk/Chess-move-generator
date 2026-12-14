@@ -1,6 +1,5 @@
 from chess_app.board import Board
-from chess_app.movegen import pseudo_legal_moves
-from chess_app.movegen import Move,make_move, pseudo_legal_moves
+from chess_app.movegen import Move, is_attacked,make_move, pseudo_legal_moves
 
 def test_knight_on_a1_has_two_moves():
 
@@ -103,5 +102,20 @@ def test_make_move_does_not_mutate_original():
     assert board.squares[8] == "P" # original unchanged
     assert board.squares[16] is None
     assert after.side == "b"
+
+
+def test_is_attacked_by_rook_on_open_file():
+    board = Board.from_fen("4r2k/8/8/8/8/8/8/4K3 w - - 0 1")
+    assert is_attacked(board, 4, "b")  # e8 rook attacks e1
+
+
+def test_knight_on_a1_does_not_attack_e1():
+    board = Board.from_fen("7k/8/8/8/8/8/8/N6K w - - 0 1")
+    assert not is_attacked(board, 4, "w")  # a1 knight does not reach e1
+
+
+def test_pawn_attacks_diagonally_forward():
+    board = Board.from_fen("7k/8/8/8/8/8/3p4/4K3 w - - 0 1")
+    assert is_attacked(board, 4, "b")  # black pawn on d2 attacks e1... see note
 
 
