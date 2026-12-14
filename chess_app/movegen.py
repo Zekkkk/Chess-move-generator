@@ -107,6 +107,11 @@ def pawn_captures(board, sq, piece):
         # Only capture pieces of the opposite color.
         if target is not None and target.isupper() != piece.isupper():
             captures.append(dst)
+        elif target is None and dst == board.en_passant:
+            captured_sq = dst - 8 if piece == "P" else dst + 8
+            captured_piece = "p" if piece == "P" else "P"
+            if board.squares[captured_sq] == captured_piece:
+                captures.append(dst)
     return captures
 
 
@@ -289,7 +294,14 @@ def make_move(board, move):
     """Return a new Board with `move` applied. The original board is unchanged."""
     piece = board.squares[move.src] # read the piece before clearing its square
     new_squares = list(board.squares) #an independent copy of the list
+
+    # En passant captures the pawn beside the destination, not on it.
+    if piece in PAWN_INFO and move.dst == board.en_passant and board.squares[move.dst] is None:
+        captured_sq = move.dst - 8 if piece == "P" else move.dst + 8
+        new_squares[captured_sq] = None
+
     new_squares[move.src] = None
     new_squares[move.dst] = piece
     new_side = "b" if piece.isupper() else "w"
-    return Board(new_squares, board.castling, new_side)    
+    new_en_passant = (move.src + move.dst) // 2 if piece in PAWN_INFO and abs(move.dst - move.src) == 16 else None
+    return Board(new_squares, board.castling, new_side, new_en_passant)
