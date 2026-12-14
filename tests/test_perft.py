@@ -29,3 +29,7 @@ def test_perft_kiwipete_depth_1():
 
 def test_perft_kiwipete_depth_2():
     assert perft(Board.from_fen(KIWIPETE), 2) == 2039
+
+
+def test_perft_kiwipete_depth_3():
+    assert perft(Board.from_fen(KIWIPETE), 3) == 97862
