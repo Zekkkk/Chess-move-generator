@@ -182,7 +182,36 @@ def is_attacked(board, sq, by):
         if 0 <= f < 8 and 0 <= pawn_rank < 8 and board.squares[pawn_rank * 8 + f] == pawn:
             return True
 
+    # Kings: step out by each king offset and look for an enemy king.
+    king = "K" if attacker_is_white else "k"
+    for df, dr in KING_OFFSETS:
+        f, r = file_of(sq) + df, rank_of(sq) + dr
+        if 0 <= f < 8 and 0 <= r < 8 and board.squares[r * 8 + f] == king:
+            return True
+
     return False
+
+
+def king_square_of(board, color):
+    """Return the square index of the king of `color` ('w' or 'b'), or None."""
+    target = "K" if color == "w" else "k"
+    for i, p in enumerate(board.squares):
+        if p == target:
+            return i
+    return None
+
+
+def legal_moves(board):
+    """Pseudo-legal moves that do not leave the mover's own king attacked."""
+    mover = board.side
+    attacker = "b" if mover == "w" else "w"
+    result = []
+    for move in pseudo_legal_moves(board):
+        after = make_move(board, move)
+        king = king_square_of(after, mover)
+        if king is None or not is_attacked(after, king, attacker):
+            result.append(move)
+    return result
 
 
 def castling_moves(board, sq, piece):

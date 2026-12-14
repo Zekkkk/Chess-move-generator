@@ -1,6 +1,5 @@
 from chess_app.board import Board
-from chess_app.movegen import Move, is_attacked,make_move, pseudo_legal_moves
-
+from chess_app.movegen import Move, is_attacked, legal_moves, make_move, pseudo_legal_moves
 def test_knight_on_a1_has_two_moves():
 
     board = Board.from_fen("7k/8/8/8/8/8/8/N7 w - - 0 1")
@@ -122,5 +121,11 @@ def test_pawn_attacks_diagonally_forward():
 def test_king_attacks_adjacent_square():
     board = Board.from_fen("8/8/8/8/8/8/3k4/4K3 w - - 0 1")
     assert is_attacked(board, 4, "b")  # black king on d2 attacks e1
+
+
+def test_pinned_knight_has_no_legal_moves():
+    board = Board.from_fen("4r2k/8/8/8/8/8/4N3/4K3 w - - 0 1")
+    moves = {m.uci() for m in legal_moves(board) if m.src == 12}
+    assert moves == set()
 
 
