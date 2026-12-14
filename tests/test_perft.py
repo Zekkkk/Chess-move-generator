@@ -1,6 +1,6 @@
 import pytest
 from chess_app.board import Board
-from chess_app.perft import perft
+from chess_app.perft import divide, perft
 
 def test_perft_start_depth_0():
     assert perft(Board.starting_position(), 0) == 1
@@ -33,3 +33,8 @@ def test_perft_kiwipete_depth_2():
 
 def test_perft_kiwipete_depth_3():
     assert perft(Board.from_fen(KIWIPETE), 3) == 97862
+
+
+def test_divide_counts_sum_to_perft():
+    board = Board.starting_position()
+    assert sum(divide(board, 2).values()) == perft(board, 2)
