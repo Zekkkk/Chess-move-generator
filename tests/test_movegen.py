@@ -1,5 +1,3 @@
-import pytest
-from chess_app import board
 from chess_app.board import Board
 from chess_app.movegen import pseudo_legal_moves
 
@@ -79,30 +77,6 @@ def test_queen_combines_rook_and_bishop_moves():
         "d4e3", "d4f2", "d4g1",
         "d4c3", "d4b2", "d4a1",
     }
-
-def is_attacked(board, sq, by):
-    """Return True if any piece of color `by` ('w' or 'b') attacks square sq.
-
-    This version checks sliding pieces (rooks, bishops, queens). Pawn, knight,
-    and king attacks are added in Story 6.2.
-    """
-    for df, dr in ROOK_DIRS + BISHOP_DIRS:
-        f, r = file_of(sq) + df, rank_of(sq) + dr
-        while 0 <= f < 8 and 0 <= r < 8:
-            target = board.squares[r * 8 + f]
-            if target is not None:
-                if target.isupper() == (by == "w"):
-                    kind = target.upper()
-                    straight = (df == 0 or dr == 0)
-                    if kind == "Q" or (kind == "R" and straight) or (kind == "B" and not straight):
-                        return True
-                break
-            f += df
-            r += dr
-    return False
-
-
-
 def test_castling_both_sides_available():
     board = Board.from_fen("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1")
     moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 4}
