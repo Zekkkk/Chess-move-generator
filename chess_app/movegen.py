@@ -1,7 +1,7 @@
 """Move generation: pseudo-legal moves for pawns, knights, bishops, rooks, queens, and kings.
 
 Squares are indexed 0-63 (a1 = 0, h8 = 63). Moves are returned as Move objects.
-Legality checks (king safety) are added in a later story.
+Legality checks (full king safety) are added in a later story.
 """
 from dataclasses import dataclass
 
@@ -148,6 +148,28 @@ def offset_moves(board, sq, piece):
     return moves
 
 
+def is_attacked(board, sq, by):
+    """Return True if any piece of color `by` ('w' or 'b') attacks square sq.
+
+    This version checks sliding pieces (rooks, bishops, queens). Pawn, knight,
+    and king attacks are added in Story 6.2.
+    """
+    for df, dr in ROOK_DIRS + BISHOP_DIRS:
+        f, r = file_of(sq) + df, rank_of(sq) + dr
+        while 0 <= f < 8 and 0 <= r < 8:
+            target = board.squares[r * 8 + f]
+            if target is not None:
+                if target.isupper() == (by == "w"):
+                    kind = target.upper()
+                    straight = (df == 0 or dr == 0)
+                    if kind == "Q" or (kind == "R" and straight) or (kind == "B" and not straight):
+                        return True
+                break
+            f += df
+            r += dr
+    return False
+
+
 def castling_moves(board, sq, piece):
     """Return destination indices a king on sq can castle to."""
     if piece == "K":
@@ -161,17 +183,27 @@ def castling_moves(board, sq, piece):
         return []
 
     dests = []
-    # Kingside: rook on h-file, f and g empty. King lands on g.
+    enemy = "b" if piece == "K" else "w"
+
+    # The king can't castle out of check.
+    if is_attacked(board, sq, enemy):
+        return dests
+
+    # Kingside: rook on h-file, f and g empty and not attacked. King lands on g.
     if (ks in board.castling
             and board.squares[base + 7] == rook
             and board.squares[base + 5] is None
-            and board.squares[base + 6] is None):
+            and board.squares[base + 6] is None
+            and not is_attacked(board, base + 5, enemy)
+            and not is_attacked(board, base + 6, enemy)):
         dests.append(base + 6)
 
-    # Queenside: rook on a-file, b, c, and d empty. King lands on c.
+    # Queenside: rook on a-file, b, c, and d empty. King passes d and lands on c.
     if (qs in board.castling
             and board.squares[base] == rook
-            and all(board.squares[base + i] is None for i in (1, 2, 3))):
+            and all(board.squares[base + i] is None for i in (1, 2, 3))
+            and not is_attacked(board, base + 3, enemy)
+            and not is_attacked(board, base + 2, enemy)):
         dests.append(base + 2)
 
     return dests
