@@ -4,6 +4,7 @@ import sys
 
 VALID_FEN = "7k/8/8/8/8/8/8/R6K w - - 0 1"
 INVALID_FEN = "8/8/8/8/8/8/8 w - - 0 1"
+KIWIPETE_FEN = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1"
 
 
 def run_show(fen):
@@ -32,3 +33,15 @@ def test_show_invalid_fen_exits_with_error():
 
     assert result.returncode != 0
     assert "fen" in result.stderr.lower()
+
+
+def test_perft_prints_count_and_elapsed_time():
+    result = subprocess.run(
+        [sys.executable, "-m", "chess_app", "perft", KIWIPETE_FEN, "2"],
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 0
+    assert "2039" in result.stdout
+    assert "elapsed" in result.stdout.lower()
