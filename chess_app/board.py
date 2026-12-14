@@ -7,10 +7,12 @@ is h1, index 56 is a8, and index 63 is h8. Each entry is a piece letter
 
 
 class Board:
-    def __init__(self, squares, castling=""):
+    def __init__(self, squares, castling="", side="w"):
         # castling is any subset of "KQkq"; "" means no castling rights.
         self.squares = squares
-        self.castling = castling
+        self.castling = castling #  any subset of "KQkq"; "" means no rights
+        self.side = side # "w" or "b": whose turn it is
+        
 
     @classmethod
     def from_fen(cls, fen):
@@ -41,7 +43,8 @@ class Board:
 
         # The castling field is the third one: "KQkq", a subset, or "-" for none.
         castling = "" if fields[2] == "-" else fields[2]
-        return cls(squares, castling)
+        side = fields[1]
+        return cls(squares, castling, side)
 
     @classmethod
     def starting_position(cls):

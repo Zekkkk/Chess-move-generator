@@ -4,6 +4,7 @@ Squares are indexed 0-63 (a1 = 0, h8 = 63). Moves are returned as Move objects.
 Legality checks (full king safety) are added in a later story.
 """
 from dataclasses import dataclass
+from chess_app.board import Board
 
 FILES = "abcdefgh"
 
@@ -230,3 +231,13 @@ def pseudo_legal_moves(board):
                 for dst in castling_moves(board, sq, piece):
                     moves.append(Move(sq, dst))
     return moves
+
+
+def make_move(board, move):
+    """Return a new Board with `move` applied. The original board is unchanged."""
+    piece = board.squares[move.src] # read the piece before clearing its square
+    new_squares = list(board.squares) #an independent copy of the list
+    new_squares[move.src] = None
+    new_squares[move.dst] = piece
+    new_side = "b" if piece.isupper() else "w"
+    return Board(new_squares, board.castling, new_side)    
