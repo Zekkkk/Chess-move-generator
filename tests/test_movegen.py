@@ -146,3 +146,7 @@ def test_king_can_capture_unprotected_rook():
     board = Board.from_fen("7k/8/8/8/8/8/4r3/4K3 w - - 0 1")
     moves = {m.uci() for m in legal_moves(board) if m.src == 4}
     assert "e1e2" in moves
+
+def test_knight_attacks_e1():
+    board = Board.from_fen("7k/8/8/8/8/3n4/8/4K3 w - - 0 1")
+    assert is_attacked(board, 4, "b")  # black knight on d3 attacks e1
