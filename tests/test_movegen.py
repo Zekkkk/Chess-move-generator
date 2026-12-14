@@ -1,3 +1,4 @@
+import pytest
 from chess_app.board import Board
 from chess_app.movegen import Move, is_attacked, legal_moves, make_move, pseudo_legal_moves
 def test_knight_on_a1_has_two_moves():
@@ -162,6 +163,22 @@ def test_only_side_to_move_generates_moves():
     board = Board.from_fen("1n5k/8/8/8/8/8/8/R6K w - - 0 1")
     moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 57}
     assert moves == set()
+
+
+@pytest.mark.parametrize(
+    ("castle", "king_dst", "rook_src", "rook_dst"),
+    [("e1c1", 2, 0, 3), ("e1g1", 6, 7, 5)],
+)
+def test_castling_moves_rook_with_king(castle, king_dst, rook_src, rook_dst):
+    board = Board.from_fen(
+        "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1"
+    )
+    move = next(move for move in legal_moves(board) if move.uci() == castle)
+    after = make_move(board, move)
+
+    assert after.squares[king_dst] == "K"
+    assert after.squares[rook_src] is None
+    assert after.squares[rook_dst] == "R"
 
 
 def test_kiwipete_a2a4_allows_en_passant_capture():
