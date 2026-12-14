@@ -119,3 +119,8 @@ def test_pawn_attacks_diagonally_forward():
     assert is_attacked(board, 4, "b")  # black pawn on d2 attacks e1
 
 
+def test_king_attacks_adjacent_square():
+    board = Board.from_fen("8/8/8/8/8/8/3k4/4K3 w - - 0 1")
+    assert is_attacked(board, 4, "b")  # black king on d2 attacks e1
+
+
