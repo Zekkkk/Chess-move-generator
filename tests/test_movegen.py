@@ -1,5 +1,6 @@
 from chess_app.board import Board
 from chess_app.movegen import pseudo_legal_moves
+from chess_app.movegen import Move,make_move, pseudo_legal_moves
 
 def test_knight_on_a1_has_two_moves():
 
@@ -89,5 +90,18 @@ def test_no_kingside_castle_through_attack():
     moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 4}
     assert "e1g1" not in moves
     assert "e1c1" in moves
+
+
+
+def test_make_move_does_not_mutate_original():
+    board = Board.from_fen("7k/8/8/8/8/8/P7/7K w - - 0 1")
+    move = Move(8, 16) # a2a3
+    after = make_move(board, move)
+
+    assert after.squares[16] == "P"
+    assert after.squares[8] is None
+    assert board.squares[8] == "P" # original unchanged
+    assert board.squares[16] is None
+    assert after.side == "b"
 
 
