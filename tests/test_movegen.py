@@ -129,3 +129,8 @@ def test_pinned_knight_has_no_legal_moves():
     assert moves == set()
 
 
+def test_king_cannot_step_into_check():
+    board = Board.from_fen("4r2k/8/8/8/8/8/8/4K3 w - - 0 1")
+    moves = {m.uci() for m in legal_moves(board) if m.src == 4}
+    assert "e1e2" not in moves
+    assert "e1d1" in moves
