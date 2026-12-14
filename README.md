@@ -1,33 +1,55 @@
 # Chess Move Generator
 
-A small chess move generator in Python, built as a student project with strict test-driven development. The project grows one tested behavior at a time so the implementation can be written and understood incrementally.
+A Python 3.12 chess move generator built incrementally with pytest and test-driven development. It parses board positions from FEN, generates pseudo-legal and legal moves, counts move trees with perft, and provides a small text CLI.
 
 ## Setup
 
-Requires Python 3.12. Create and activate a virtual environment, then install the test tools:
-
 ```sh
-python3.12 -m venv .venv
+python -m venv .venv
 source .venv/bin/activate
-python -m pip install pytest hypothesis
+python -m pip install pytest pytest-cov hypothesis python-chess
 ```
 
-## Run tests
+`python-chess` is only needed for the independent oracle script used during move-generation debugging; it is not a runtime dependency of this application.
 
-From the repository root:
+## Tests and coverage
+
+Run the full suite from the repository root:
 
 ```sh
-.venv/bin/python -m pytest -v
+pytest -v
+```
+
+Print coverage by module and missing lines:
+
+```sh
+pytest --cov=chess_app --cov-report=term-missing
+```
+
+The CLI tests launch subprocesses, so those integration tests do not contribute to the parent pytest process's coverage for `cli.py`, `__main__.py`, or `render_text.py`.
+
+## Command-line use
+
+Show a board and its sorted legal moves:
+
+```sh
+python -m chess_app show "7k/8/8/8/8/8/8/R6K w - - 0 1"
+```
+
+Count the legal move tree and print elapsed time:
+
+```sh
+python -m chess_app perft "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1" 2
 ```
 
 ## Project layout
 
-- `chess_app/` — chess board, move generation, perft, text rendering, and command-line code
-- `tests/` — behavior-focused tests
-- `todo.md` — project roadmap, conventions, and the current next TDD task
+- `chess_app/board.py` — 64-square board representation, starting position, and FEN parsing.
+- `chess_app/movegen.py` — move objects, pseudo-legal and legal move generation, attack detection, and move application.
+- `chess_app/perft.py` — recursive perft counts and per-first-move divide counts.
+- `chess_app/render_text.py` — plain-text board rendering.
+- `chess_app/cli.py` and `chess_app/__main__.py` — command parsing and `python -m chess_app` entry point.
+- `tests/` — board, move-generation, perft, and CLI tests.
+- `notes/` — user-story mapping and development-history notes.
 
-## Chess representation
-
-Squares are numbered 0–63 with `a1 = 0` and `h8 = 63`, using `rank * 8 + file`. White pieces use uppercase letters and black pieces lowercase letters. Moves use UCI notation, for example `a1b3` or `a7a8q`.
-
-Follow the red-green workflow in [todo.md](todo.md): first add a focused failing test, inspect the failure, and wait before implementing the behavior.
+Squares use indices 0–63 with `a1 = 0` and `h8 = 63`. White pieces are uppercase, black pieces are lowercase, and moves use UCI notation such as `a1b3` or `a7a8q`.
