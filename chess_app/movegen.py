@@ -300,6 +300,15 @@ def make_move(board, move):
         captured_sq = move.dst - 8 if piece == "P" else move.dst + 8
         new_squares[captured_sq] = None
 
+    # Castling moves the rook as well as the king.
+    if piece in ("K", "k") and abs(move.dst - move.src) == 2:
+        if move.dst > move.src:  # kingside
+            rook_src, rook_dst = move.src + 3, move.src + 1
+        else:  # queenside
+            rook_src, rook_dst = move.src - 4, move.src - 1
+        new_squares[rook_dst] = new_squares[rook_src]
+        new_squares[rook_src] = None
+
     new_squares[move.src] = None
     new_squares[move.dst] = piece
     new_side = "b" if piece.isupper() else "w"
