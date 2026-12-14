@@ -52,6 +52,16 @@ def test_pawn_promotes_to_four_pieces():
     assert moves == {"a7a8q", "a7a8r", "a7a8b", "a7a8n"}
 
 
+def test_pawn_promotes_when_capturing():
+    squares = [None] * 64
+    squares[56] = "r"  # black rook on a8
+    squares[49] = "P"  # white pawn on b7
+    board = Board(squares)
+    moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 49}
+
+    assert {"b7a8q", "b7a8r", "b7a8b", "b7a8n"} <= moves
+
+
 def test_rook_stops_at_own():
     board = Board.from_fen("7k/8/8/8/8/P7/8/R6K w - - 0 1")
     moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 0}
