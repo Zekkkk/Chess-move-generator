@@ -14,4 +14,12 @@ def test_perft_start_depth_2():
     assert perft(Board.starting_position(), 2) == 400
 
 
+KIWIPETE = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1"
 
+
+def test_perft_kiwipete_depth_1():
+    assert perft(Board.from_fen(KIWIPETE), 1) == 48
+
+
+def test_perft_kiwipete_depth_2():
+    assert perft(Board.from_fen(KIWIPETE), 2) == 2039

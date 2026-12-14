@@ -162,3 +162,15 @@ def test_only_side_to_move_generates_moves():
     board = Board.from_fen("1n5k/8/8/8/8/8/8/R6K w - - 0 1")
     moves = {m.uci() for m in pseudo_legal_moves(board) if m.src == 57}
     assert moves == set()
+
+
+def test_kiwipete_a2a4_allows_en_passant_capture():
+    board = Board.from_fen(
+        "r3k2r/p1ppqpb1/bn2pnp1/3PN3/Pp2P3/2N2Q1p/1PPBBPPP/R3K2R b KQkq a3 0 1"
+    )
+    move = next((move for move in legal_moves(board) if move.uci() == "b4a3"), None)
+
+    assert move is not None
+    after = make_move(board, move)
+    assert after.squares[16] == "p"  # black pawn reaches a3
+    assert after.squares[24] is None  # white pawn on a4 is captured
