@@ -7,10 +7,10 @@ A Python 3.12 chess move generator built incrementally with pytest and test-driv
 ```sh
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install pytest pytest-cov hypothesis python-chess
+python -m pip install -r requirements.txt
 ```
 
-`python-chess` is only needed for the independent oracle script used during move-generation debugging; it is not a runtime dependency of this application.
+`requirements.txt` lists the test and coverage tools. It also includes `python-chess`, which is only used as an independent move-generation oracle during debugging and is not a runtime dependency of the application.
 
 ## Tests and coverage
 
