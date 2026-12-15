@@ -1,0 +1,7 @@
+# Test and coverage tools
+pytest
+pytest-cov
+hypothesis
+
+# Optional: used only as an independent move-generation oracle during debugging
+python-chess
