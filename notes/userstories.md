@@ -1,6 +1,6 @@
 # User stories, acceptance criteria, tests, and history
 
-Story text and acceptance criteria below are copied from the local `todo.md`. Test names and commit hashes are taken from the current test tree and `git log`. Status labels describe the recorded history, not a reconstructed claim about pytest output that Git did not preserve.
+This document summarizes each project story, its acceptance criteria, related tests, and recorded commits. Test names and commit hashes come from the test tree and Git history. Status labels describe the recorded history; Git does not preserve the original pytest output for every cycle.
 
 ## Epic 1 — Board setup
 

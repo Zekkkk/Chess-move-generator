@@ -10,7 +10,11 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-`requirements.txt` lists the test and coverage tools. It also includes `python-chess`, which is only used as an independent move-generation oracle during debugging and is not a runtime dependency of the application.
+`requirements.txt` lists the test and coverage tools. The application itself has no third-party runtime dependencies. If you want to use `python-chess` as an independent move-generation oracle while debugging, install it separately:
+
+```sh
+python -m pip install python-chess
+```
 
 ## Tests and coverage
 
