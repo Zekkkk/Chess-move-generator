@@ -1,6 +1,8 @@
 import pytest
+
 from chess_app.board import Board
 from chess_app.perft import divide, perft
+
 
 def test_perft_start_depth_0():
     assert perft(Board.starting_position(), 0) == 1

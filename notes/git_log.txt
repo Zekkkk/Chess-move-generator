@@ -1,0 +1,51 @@
+daddb86 green: black knights and kings generate moves (fixes perft depth 2)
+1581196 red: perft counts legal moves from the start position
+7d5c035 test: king move legality and knight attacks (passes on existing code)
+40fc890 test: knight attacks e1 (passes on existing code)
+bfa9eda test: king captures: protected rook blocked, unprotected rook allowed
+ed623d9 test: king cannot capture protected rook (passes on existing code)
+935b4c7 test: king cannot step into check (passes on existing code)
+737f360 green: king adjacency and pinned knight (6.2b, 6.3)
+9b18e12 red: king attacks adjacent square
+fb934cf green: is_attacked detects knight and pawn attacks
+92533fe red: is_attacked detects pawn and knight attacks
+44481dc green: applying a move preserves the original board
+b589abc red: applying a move preserves the original board
+ffc11a5 refactor: remove unused function and imports
+d5011f8 green: no kingside castle through attack
+0fe2ff2 red fix: no kingside castle through attack -  the other one was a type error
+da52d33 red: no kingside castle through attack
+0ad5aa3 refactor: table-driven pawns, sliders, and offset moves
+8b9426d green: castling both sides available
+776678f Another red: movegen.py castling moves need fixing
+242edd0 red: castling both sides available:
+831d397 green: queen moves (bishop plus rook)
+fa2db79 red: queen combines rook and bishop moves
+8374575 green: bishop moves diagonally and stops at blocker
+636f66c red: bishop moves diagonally and stops at blocker
+e603e48 red bishop moves diagonally and stops at blocker
+1cbec3f green: rook stops at own pawn
+31ff93e red: rook stops at own pawn
+55e81ee green: pawn promotes to four pieces
+1258204 red: pawn promotes to four pieces
+970d788 green: pawn captures diagonally
+58c8234 red: pawn captures diagonally
+1ee1294 test: blocked pawn has no moves (passes on existing code)
+dab0bdc fix: pawn branch in pseudo_legal_moves, all tests green
+3fea3a1 green:pawn on a2 can push one or two
+8306646 red:pawn on a2 can push one or two:
+f51a9bf green: king is corner and has three moves
+68d2687 red: king in corner has three moves
+fa772c1 test: knight cannot land on own piece ( it passes on existing code)
+ebd0eed test: knight on d4 has eight moves (passes on existing code)
+0dd0caa green: knight on a1 has two moves
+1c7e84f red: knight on a1 has two moves
+05c9b34 green: reject malformed FEN
+4d745a3 red: knight on a1 has two moves
+e104021 docs: add project README
+b1a7210 green: parse piece placement from FEN
+c1969ac red: from_fen places pieces correctly
+db65a60 green: board with starting position
+8229b61 red: starting position has 32 pieces
+ca8ddc9 chore:project layout
+6511866 chore: initial commit

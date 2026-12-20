@@ -1,6 +1,15 @@
 import pytest
+
 from chess_app.board import Board
-from chess_app.movegen import Move, is_attacked, legal_moves, make_move, pseudo_legal_moves
+from chess_app.movegen import (
+    Move,
+    is_attacked,
+    legal_moves,
+    make_move,
+    pseudo_legal_moves,
+)
+
+
 def test_knight_on_a1_has_two_moves():
 
     board = Board.from_fen("7k/8/8/8/8/8/8/N7 w - - 0 1")
@@ -161,13 +170,6 @@ def test_king_can_capture_unprotected_rook():
 def test_knight_attacks_e1():
     board = Board.from_fen("7k/8/8/8/8/3n4/8/4K3 w - - 0 1")
     assert is_attacked(board, 4, "b")  # black knight on d3 attacks e1
-
-
-def test_king_cannot_step_into_check():
-    board = Board.from_fen("4r2k/8/8/8/8/8/8/4K3 w - - 0 1")
-    moves = {m.uci() for m in legal_moves(board) if m.src == 4}
-    assert "e1e2" not in moves
-    assert "e1d1" in moves
 
 def test_only_side_to_move_generates_moves():
     board = Board.from_fen("1n5k/8/8/8/8/8/8/R6K w - - 0 1")

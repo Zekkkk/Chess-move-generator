@@ -4,6 +4,7 @@ Squares are indexed 0-63 (a1 = 0, h8 = 63). Moves are returned as Move objects.
 Legality checks (full king safety) are added in a later story.
 """
 from dataclasses import dataclass
+
 from chess_app.board import Board
 
 FILES = "abcdefgh"
