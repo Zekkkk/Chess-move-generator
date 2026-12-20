@@ -1,5 +1,5 @@
 # Chess Move Generator
-
+![CI](https://github.com/Zekkkk/Chess-move-generator/actions/workflows/ci.yml/badge.svg)
 A Python 3.12 chess move generator built incrementally with pytest and test-driven development. It parses board positions from FEN, generates pseudo-legal and legal moves, counts move trees with perft, and provides a small text CLI.
 
 ## Setup

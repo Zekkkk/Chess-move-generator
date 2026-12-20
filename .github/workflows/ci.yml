@@ -28,9 +28,6 @@ jobs:
 
       - name: Check the CLI entry point
         run: python -m chess_app perft "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" 1
-
-
-
   lint:
     runs-on: ubuntu-latest
     steps:
